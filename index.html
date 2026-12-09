@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>우물 안 개구리</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #231F20; }
+      /* PC: 화면 높이에 맞추고 720:1520 비율을 유지한 채 가운데 정렬 */
+      #unity-canvas {
+        display: block;
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        height: 100vh; height: 100dvh;
+        width: auto; max-width: 100vw;
+        aspect-ratio: 720 / 1520;
+        background: #231F20;
+      }
+      /* 모바일: 화면 전체를 채움 */
+      body.mobile #unity-canvas {
+        top: 0; left: 0; transform: none;
+        width: 100vw; height: 100vh; height: 100dvh; max-width: none; aspect-ratio: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" width=720 height=1520 tabindex="-1"></canvas>
+    <script src="Build/Frog.loader.js"></script>
+    <script>
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        document.body.classList.add("mobile");
+      }
+
+      var unityInstance = null;
+
+      createUnityInstance(document.querySelector("#unity-canvas"), {
+        arguments: [],
+        dataUrl: "Build/Frog.data.unityweb",
+        frameworkUrl: "Build/Frog.framework.js.unityweb",
+        codeUrl: "Build/Frog.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "FrogProject",
+        productVersion: "1.0",
+      }).then((instance) => {
+        unityInstance = instance;
+      }).catch((message) => {
+        alert(message);
+      });
+
+      // 탭 전환·백그라운드 시 게임 일시정지 (Bridge.OnVisibilityChanged 호출)
+      document.addEventListener("visibilitychange", () => {
+        if (!unityInstance) return;
+        unityInstance.SendMessage("Bridge", "OnVisibilityChanged", document.hidden ? "hidden" : "visible");
+      });
+    </script>
+  </body>
+</html>
